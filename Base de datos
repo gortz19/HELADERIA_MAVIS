@@ -1,0 +1,155 @@
+CREATE DATABASE IF NOT EXISTS HELADOS_MAVIS;
+USE HELADOS_MAVIS;
+
+-- =============================
+-- TABLAS DE USUARIOS Y ROLES
+-- =============================
+CREATE TABLE roles (
+  id_rol INT AUTO_INCREMENT PRIMARY KEY,
+  name_rol VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE usuario (
+  id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+  id_rol INT NOT NULL,
+  nombre VARCHAR(50),
+  apellido VARCHAR(50),
+  user_name VARCHAR(50) UNIQUE,
+  password VARCHAR(200),
+  FOREIGN KEY (id_rol) REFERENCES roles(id_rol)
+);
+
+-- =============================
+-- TABLAS DE CLIENTES
+-- =============================
+CREATE TABLE cliente (
+  id_cliente INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(50),
+  apellido VARCHAR(50),
+  direccion VARCHAR(100),
+  telefono VARCHAR(20)
+);
+
+-- =============================
+-- TABLAS DE CATEGORÍA Y UBICACIÓN
+-- =============================
+CREATE TABLE producto_cat (
+  id_prod_cat INT AUTO_INCREMENT PRIMARY KEY,
+  cat_nombre VARCHAR(50),
+  descripcion VARCHAR(100)
+);
+
+CREATE TABLE prod_ubicacion (
+  id_prod_ubicacion INT AUTO_INCREMENT PRIMARY KEY,
+  nombre_ubicacion VARCHAR(50)
+);
+
+-- =============================
+-- TABLA DE PRODUCTOS
+-- =============================
+CREATE TABLE producto (
+  id_producto INT AUTO_INCREMENT PRIMARY KEY,
+  id_prod_cat INT NOT NULL,
+  id_prod_ubicacion INT NOT NULL,
+  nombre_pro VARCHAR(50),
+  descripcion VARCHAR(100),
+  sku VARCHAR(20),
+  stock INT DEFAULT 0,
+  precio_costo DECIMAL(10,2),
+  precio_venta DECIMAL(10,2),
+  FOREIGN KEY (id_prod_cat) REFERENCES producto_cat(id_prod_cat),
+  FOREIGN KEY (id_prod_ubicacion) REFERENCES prod_ubicacion(id_prod_ubicacion)
+);
+
+-- =============================
+-- TABLAS DE FACTURACIÓN
+-- =============================
+CREATE TABLE tipo_venta (
+  id_tipo_venta INT AUTO_INCREMENT PRIMARY KEY,
+  descripcion VARCHAR(30) NOT NULL
+);
+
+CREATE TABLE estado_venta (
+  id_estado_venta INT AUTO_INCREMENT PRIMARY KEY,
+  estado VARCHAR(30) NOT NULL
+);
+
+CREATE TABLE factura (
+  id_factura INT AUTO_INCREMENT PRIMARY KEY,
+  id_cliente INT NOT NULL,
+  id_usuario INT NOT NULL,
+  id_tipo_venta INT NOT NULL,
+  id_estado_venta INT NOT NULL,
+  fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (id_cliente) REFERENCES cliente(id_cliente),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+  FOREIGN KEY (id_tipo_venta) REFERENCES tipo_venta(id_tipo_venta),
+  FOREIGN KEY (id_estado_venta) REFERENCES estado_venta(id_estado_venta)
+);
+
+CREATE TABLE detalle_factura (
+  id_detalle_fac INT AUTO_INCREMENT PRIMARY KEY,
+  id_factura INT NOT NULL,
+  id_producto INT NOT NULL,
+  cantidad INT NOT NULL,
+  precio_unitario DECIMAL(10,2) NOT NULL,
+  FOREIGN KEY (id_factura) REFERENCES factura(id_factura),
+  FOREIGN KEY (id_producto) REFERENCES producto(id_producto)
+);
+
+-- =============================
+-- TABLAS DE RECETAS E INGREDIENTES
+-- =============================
+CREATE TABLE unidad_medida (
+  id_unidad_medida INT AUTO_INCREMENT PRIMARY KEY,
+  nombre_unidad VARCHAR(20)
+);
+
+CREATE TABLE ingrediente (
+  id_ingrediente INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(50),
+  descripcion VARCHAR(100)
+);
+
+CREATE TABLE receta (
+  id_receta INT AUTO_INCREMENT PRIMARY KEY,
+  id_producto INT UNIQUE NOT NULL,
+  descripcion TEXT,
+  FOREIGN KEY (id_producto) REFERENCES producto(id_producto)
+);
+
+CREATE TABLE detalle_receta (
+  id_detalle_receta INT AUTO_INCREMENT PRIMARY KEY,
+  id_receta INT NOT NULL,
+  id_ingrediente INT NOT NULL,
+  cantidad DECIMAL(10,2),
+  id_unidad_medida INT NOT NULL,
+  FOREIGN KEY (id_receta) REFERENCES receta(id_receta),
+  FOREIGN KEY (id_ingrediente) REFERENCES ingrediente(id_ingrediente),
+  FOREIGN KEY (id_unidad_medida) REFERENCES unidad_medida(id_unidad_medida)
+);
+
+-- =============================
+-- TABLAS DE PRODUCCIÓN
+-- =============================
+CREATE TABLE orden_produccion (
+  id_orden_prod INT AUTO_INCREMENT PRIMARY KEY,
+  id_producto INT NOT NULL,
+  id_prod_ubicacion INT NOT NULL,
+  id_usuario INT NOT NULL,
+  fecha_orden DATETIME DEFAULT CURRENT_TIMESTAMP,
+  cantidad_a_producir INT NOT NULL,
+  estado VARCHAR(20) DEFAULT 'Pendiente',
+  FOREIGN KEY (id_producto) REFERENCES producto(id_producto),
+  FOREIGN KEY (id_prod_ubicacion) REFERENCES prod_ubicacion(id_prod_ubicacion),
+  FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+);
+
+CREATE TABLE detalle_orden_produccion (
+  id_detalle_op INT AUTO_INCREMENT PRIMARY KEY,
+  id_orden_prod INT NOT NULL,
+  id_ingrediente INT NOT NULL,
+  cantidad DECIMAL(10,2),
+  FOREIGN KEY (id_orden_prod) REFERENCES orden_produccion(id_orden_prod),
+  FOREIGN KEY (id_ingrediente) REFERENCES ingrediente(id_ingrediente)
+);
